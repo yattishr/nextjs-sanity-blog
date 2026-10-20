@@ -49,10 +49,10 @@ export default function BlogLinkedInFooter() {
             </h2>
 
             <p className="mb-4 leading-relaxed text-gray-700">
-                Enjoyed this article? We're always exploring new ideas
+                Enjoyed this article? We&apos;re always exploring new ideas
                 around AI, customer service, and better conversations.
                 Follow us for practical insights, fresh ideas, and
-                updates on what we're building.
+                updates on what we&apos;re building.
             </p>
 
             <a
