@@ -1,4 +1,5 @@
 import {defineArrayMember, defineType, defineField} from 'sanity'
+import {tableRows, videoEmbed} from '../../../../articleBlocks'
 
 /**
  * This is the schema definition for the rich text fields used for
@@ -17,6 +18,58 @@ export const blockContent = defineType({
   name: 'blockContent',
   type: 'array',
   of: [
+    defineArrayMember({
+      type: 'image',
+      title: 'Image',
+      validation: rule => rule.assetRequired(),
+      fields: [
+        defineField({name: 'alt', title: 'Alternative text', type: 'string', validation: rule => rule.required()}),
+        defineField({name: 'caption', type: 'string'}),
+      ],
+      preview: {select: {title: 'alt', media: 'asset'}},
+    }),
+    defineArrayMember({
+      type: 'object',
+      name: 'video',
+      title: 'Video',
+      fields: [
+        defineField({name: 'title', type: 'string', validation: rule => rule.required()}),
+        defineField({
+          name: 'url',
+          title: 'Public YouTube or Vimeo URL',
+          type: 'url',
+          validation: rule => rule.required().custom(link =>
+            !link || videoEmbed(link) ? true : 'Enter an HTTPS YouTube or Vimeo video link.',
+          ),
+        }),
+      ],
+      preview: {select: {title: 'title', subtitle: 'url'}},
+    }),
+    defineArrayMember({
+      type: 'object',
+      name: 'dataTable',
+      title: 'Table',
+      fields: [
+        defineField({name: 'caption', type: 'string'}),
+        defineField({
+          name: 'data',
+          title: 'Table rows',
+          description: 'Paste spreadsheet cells or separate columns with |. Use the first line for headings and one line per row.',
+          type: 'text',
+          rows: 7,
+          validation: rule => rule.required().custom(text => {
+            const [head, ...rows] = tableRows(text)
+            if (!head || head.length < 2 || head.includes('') || !rows.length)
+              return 'Include at least two column headings and one data row.'
+            return rows.every(row => row.length === head.length) || 'Each row needs one cell per heading.'
+          }),
+        }),
+      ],
+      preview: {
+        select: {caption: 'caption', data: 'data'},
+        prepare: ({caption, data}) => ({title: caption || 'Table', subtitle: tableRows(data)[0]?.join(' / ')}),
+      },
+    }),
     defineArrayMember({
       type: 'block',
       marks: {

@@ -14,6 +14,9 @@ import {
   type PortableTextBlock,
 } from "next-sanity";
 
+import { stegaClean } from "@sanity/client/stega";
+import { urlForImage } from "@/sanity/lib/utils";
+import { tableRows, videoEmbed } from "../../../articleBlocks";
 import ResolvedLink from "@/app/components/ResolvedLink";
 
 export default function CustomPortableText({
@@ -75,6 +78,55 @@ export default function CustomPortableText({
               </svg>
             </a>
           </h2>
+        );
+      },
+    },
+    types: {
+      image: ({ value }) => {
+        const src = urlForImage(value)?.width(1600).url();
+        return src ? (
+          <figure>
+            <img src={src} alt={stegaClean(value.alt || "")} loading="lazy" className="mx-auto h-auto max-w-full" />
+            {value.caption && <figcaption>{value.caption}</figcaption>}
+          </figure>
+        ) : null;
+      },
+      video: ({ value }) => {
+        const src = videoEmbed(stegaClean(value.url));
+        return src ? (
+          <iframe
+            className="my-8 aspect-video w-full"
+            src={src}
+            title={stegaClean(value.title || "Video")}
+            loading="lazy"
+            allow="fullscreen; picture-in-picture"
+            allowFullScreen
+          />
+        ) : null;
+      },
+      dataTable: ({ value }) => {
+        const [head, ...rows] = tableRows(stegaClean(value.data));
+        if (!head) return null;
+        return (
+          <div className="my-8 overflow-x-auto" tabIndex={0} role="region" aria-label={value.caption || "Table"}>
+            <table className="w-full text-left">
+              {value.caption && <caption className="mb-2 text-left font-semibold">{value.caption}</caption>}
+              <thead>
+                <tr>
+                  {head.map((cell, i) => (
+                    <th key={i} scope="col" className="border bg-black/5 p-3">{cell}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, i) => (
+                  <tr key={i}>
+                    {row.map((cell, j) => <td key={j} className="border p-3">{cell}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         );
       },
     },
